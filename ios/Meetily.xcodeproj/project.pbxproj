@@ -1,0 +1,532 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0099CA0A84D463F960CDB395 /* FollowUpDraft.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39D0B731B6347E920FD59A72 /* FollowUpDraft.swift */; };
+		0CE594BB26320D48CA575A1D /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D06BE20E1A8730BA7A4C3C3 /* SettingsView.swift */; };
+		1CE6020E08AEBC596946C9B8 /* ExtractiveSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 744FAEEB2A9AE45A05C54EC8 /* ExtractiveSummary.swift */; };
+		223CFD7D55FEE734E35DFB5C /* MeetilyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E04C68C6C97D1E0D9FFB68AE /* MeetilyApp.swift */; };
+		39044E8F9EE032C6A480DB4B /* MeetingDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F60D0F3DDDD0817733BC0C93 /* MeetingDetailView.swift */; };
+		3DF87F29B2B8836B831AE997 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8897EBF5FED04F8BF05D0A00 /* Theme.swift */; };
+		4C35F56B1C9A6A3DDFD72453 /* FileTranscriber.swift in Sources */ = {isa = PBXBuildFile; fileRef = F44ABA8E27B58DCC0BE7DA10 /* FileTranscriber.swift */; };
+		55CEC330DC05834D72FE1795 /* MeetingStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E0800E03DD31B3DB7B686F0 /* MeetingStore.swift */; };
+		74D37913D7DFB96DB5E7A84E /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 323AF870093DC890D940D645 /* AppModel.swift */; };
+		7DFA906C179FC48BDA51559E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C69C8D465E326C4D34FCBCEB /* Assets.xcassets */; };
+		84654D3619021A4D29DA7AB8 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 514BBEF7BCBA90DAD3C96262 /* AppSettings.swift */; };
+		86809DC89A059609DCF417E7 /* AppRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEAFA3D6672C2EA66B637A88 /* AppRouter.swift */; };
+		8C3E5F3A003A597FF6A28DE1 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95A7B5DD37AE00DF6DC36506 /* RootView.swift */; };
+		98D869CFD1080CC9BA868E64 /* SpeechSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0669E8C570C8B0924598940F /* SpeechSupport.swift */; };
+		99A4701BE061F81CC864CC3F /* MeetingRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = C06FD356CAA5FB9A9BA39FA1 /* MeetingRecorder.swift */; };
+		BB3C6A27604935EC3A13FE7A /* MeetingIntelligence.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0AAA94866A401D3A1D05024 /* MeetingIntelligence.swift */; };
+		BE635E828CD5FCACF8246A3B /* MeetingLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7102F74D7047B27D263BE11 /* MeetingLogicTests.swift */; };
+		C6AB6C149445A467717B060C /* Meeting.swift in Sources */ = {isa = PBXBuildFile; fileRef = EED83C2767119A3FF532DBE3 /* Meeting.swift */; };
+		CDB50469DAC9E2C9D1202589 /* MeetilyIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 247D5EC653BA7436C13AF31C /* MeetilyIntents.swift */; };
+		E0C8831A9CE08EACDFEA6B2D /* SampleMeeting.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD32FA3A5BAFC5BF6F4863BE /* SampleMeeting.swift */; };
+		E62505DEE8912C9E51DA6482 /* RecordingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E32D94010F903AE33D59A52 /* RecordingView.swift */; };
+		E8DD7314933439CA703DAB32 /* MeetingListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F6EC71F52BB9A92B9458F1 /* MeetingListView.swift */; };
+		FEAFE2B1282309663B2215BD /* AudioBufferCopy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2552C6588A01E8D3637E5FB2 /* AudioBufferCopy.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		C69403AF5014285C63CC78A1 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C3398E927B77D57AFA3C8333 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = DC5EDC7A9F11E64E2FE45468;
+			remoteInfo = Meetily;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		0669E8C570C8B0924598940F /* SpeechSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechSupport.swift; sourceTree = "<group>"; };
+		247D5EC653BA7436C13AF31C /* MeetilyIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetilyIntents.swift; sourceTree = "<group>"; };
+		2552C6588A01E8D3637E5FB2 /* AudioBufferCopy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioBufferCopy.swift; sourceTree = "<group>"; };
+		323AF870093DC890D940D645 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		39D0B731B6347E920FD59A72 /* FollowUpDraft.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FollowUpDraft.swift; sourceTree = "<group>"; };
+		3D06BE20E1A8730BA7A4C3C3 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		514BBEF7BCBA90DAD3C96262 /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
+		6E32D94010F903AE33D59A52 /* RecordingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingView.swift; sourceTree = "<group>"; };
+		744FAEEB2A9AE45A05C54EC8 /* ExtractiveSummary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtractiveSummary.swift; sourceTree = "<group>"; };
+		778C45FFB513BC99DBC1CADF /* Meetily.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Meetily.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		7E0800E03DD31B3DB7B686F0 /* MeetingStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetingStore.swift; sourceTree = "<group>"; };
+		8897EBF5FED04F8BF05D0A00 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		95A7B5DD37AE00DF6DC36506 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		A5F6EC71F52BB9A92B9458F1 /* MeetingListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetingListView.swift; sourceTree = "<group>"; };
+		A87B1064A9CD67181262CB1D /* MeetilyTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MeetilyTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		AD32FA3A5BAFC5BF6F4863BE /* SampleMeeting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleMeeting.swift; sourceTree = "<group>"; };
+		AEAFA3D6672C2EA66B637A88 /* AppRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRouter.swift; sourceTree = "<group>"; };
+		C06FD356CAA5FB9A9BA39FA1 /* MeetingRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetingRecorder.swift; sourceTree = "<group>"; };
+		C69C8D465E326C4D34FCBCEB /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		E04C68C6C97D1E0D9FFB68AE /* MeetilyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetilyApp.swift; sourceTree = "<group>"; };
+		EED83C2767119A3FF532DBE3 /* Meeting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Meeting.swift; sourceTree = "<group>"; };
+		F0AAA94866A401D3A1D05024 /* MeetingIntelligence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetingIntelligence.swift; sourceTree = "<group>"; };
+		F44ABA8E27B58DCC0BE7DA10 /* FileTranscriber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileTranscriber.swift; sourceTree = "<group>"; };
+		F60D0F3DDDD0817733BC0C93 /* MeetingDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetingDetailView.swift; sourceTree = "<group>"; };
+		F7102F74D7047B27D263BE11 /* MeetingLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetingLogicTests.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		078F3A684BB7CC8067148E18 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				778C45FFB513BC99DBC1CADF /* Meetily.app */,
+				A87B1064A9CD67181262CB1D /* MeetilyTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		0F163A1043D18FC2D0B7A7A2 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				C69C8D465E326C4D34FCBCEB /* Assets.xcassets */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		15A1BDE044C1336DC9170960 = {
+			isa = PBXGroup;
+			children = (
+				B5CAACA9F12A3671E6415111 /* Meetily */,
+				8663AD9CEBFF0F93BC8BADEF /* MeetilyTests */,
+				078F3A684BB7CC8067148E18 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		7925210154E84C6F99C490A0 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				323AF870093DC890D940D645 /* AppModel.swift */,
+				AEAFA3D6672C2EA66B637A88 /* AppRouter.swift */,
+				514BBEF7BCBA90DAD3C96262 /* AppSettings.swift */,
+				2552C6588A01E8D3637E5FB2 /* AudioBufferCopy.swift */,
+				744FAEEB2A9AE45A05C54EC8 /* ExtractiveSummary.swift */,
+				F44ABA8E27B58DCC0BE7DA10 /* FileTranscriber.swift */,
+				39D0B731B6347E920FD59A72 /* FollowUpDraft.swift */,
+				F0AAA94866A401D3A1D05024 /* MeetingIntelligence.swift */,
+				C06FD356CAA5FB9A9BA39FA1 /* MeetingRecorder.swift */,
+				7E0800E03DD31B3DB7B686F0 /* MeetingStore.swift */,
+				AD32FA3A5BAFC5BF6F4863BE /* SampleMeeting.swift */,
+				0669E8C570C8B0924598940F /* SpeechSupport.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		8663AD9CEBFF0F93BC8BADEF /* MeetilyTests */ = {
+			isa = PBXGroup;
+			children = (
+				F7102F74D7047B27D263BE11 /* MeetingLogicTests.swift */,
+			);
+			path = MeetilyTests;
+			sourceTree = "<group>";
+		};
+		88EC3ECF80644369EC50609A /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				EED83C2767119A3FF532DBE3 /* Meeting.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		94618C6C6D35477DBAF89D38 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				F60D0F3DDDD0817733BC0C93 /* MeetingDetailView.swift */,
+				A5F6EC71F52BB9A92B9458F1 /* MeetingListView.swift */,
+				6E32D94010F903AE33D59A52 /* RecordingView.swift */,
+				95A7B5DD37AE00DF6DC36506 /* RootView.swift */,
+				3D06BE20E1A8730BA7A4C3C3 /* SettingsView.swift */,
+				8897EBF5FED04F8BF05D0A00 /* Theme.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		B5CAACA9F12A3671E6415111 /* Meetily */ = {
+			isa = PBXGroup;
+			children = (
+				E04C68C6C97D1E0D9FFB68AE /* MeetilyApp.swift */,
+				CCA0A113D86652B91F226B05 /* Intents */,
+				88EC3ECF80644369EC50609A /* Models */,
+				0F163A1043D18FC2D0B7A7A2 /* Resources */,
+				7925210154E84C6F99C490A0 /* Services */,
+				94618C6C6D35477DBAF89D38 /* Views */,
+			);
+			path = Meetily;
+			sourceTree = "<group>";
+		};
+		CCA0A113D86652B91F226B05 /* Intents */ = {
+			isa = PBXGroup;
+			children = (
+				247D5EC653BA7436C13AF31C /* MeetilyIntents.swift */,
+			);
+			path = Intents;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		6A11CF57F29E92778857B338 /* MeetilyTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 38F20467FB360118ADCCA245 /* Build configuration list for PBXNativeTarget "MeetilyTests" */;
+			buildPhases = (
+				833C64C6EF90C129C9649F77 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				EE12CA8525B1215DA208E9D8 /* PBXTargetDependency */,
+			);
+			name = MeetilyTests;
+			packageProductDependencies = (
+			);
+			productName = MeetilyTests;
+			productReference = A87B1064A9CD67181262CB1D /* MeetilyTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		DC5EDC7A9F11E64E2FE45468 /* Meetily */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 69C109AAFA849D80AE166348 /* Build configuration list for PBXNativeTarget "Meetily" */;
+			buildPhases = (
+				CA186460470D0ECDD7EE4D9C /* Sources */,
+				631D002BD8BD2AFEB9EECB18 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Meetily;
+			packageProductDependencies = (
+			);
+			productName = Meetily;
+			productReference = 778C45FFB513BC99DBC1CADF /* Meetily.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		C3398E927B77D57AFA3C8333 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = EB408AC5A427B06F63FF4B04 /* Build configuration list for PBXProject "Meetily" */;
+			developmentRegion = ko;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				ko,
+			);
+			mainGroup = 15A1BDE044C1336DC9170960;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 078F3A684BB7CC8067148E18 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				DC5EDC7A9F11E64E2FE45468 /* Meetily */,
+				6A11CF57F29E92778857B338 /* MeetilyTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		631D002BD8BD2AFEB9EECB18 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7DFA906C179FC48BDA51559E /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		833C64C6EF90C129C9649F77 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BE635E828CD5FCACF8246A3B /* MeetingLogicTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CA186460470D0ECDD7EE4D9C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				74D37913D7DFB96DB5E7A84E /* AppModel.swift in Sources */,
+				86809DC89A059609DCF417E7 /* AppRouter.swift in Sources */,
+				84654D3619021A4D29DA7AB8 /* AppSettings.swift in Sources */,
+				FEAFE2B1282309663B2215BD /* AudioBufferCopy.swift in Sources */,
+				1CE6020E08AEBC596946C9B8 /* ExtractiveSummary.swift in Sources */,
+				4C35F56B1C9A6A3DDFD72453 /* FileTranscriber.swift in Sources */,
+				0099CA0A84D463F960CDB395 /* FollowUpDraft.swift in Sources */,
+				223CFD7D55FEE734E35DFB5C /* MeetilyApp.swift in Sources */,
+				CDB50469DAC9E2C9D1202589 /* MeetilyIntents.swift in Sources */,
+				C6AB6C149445A467717B060C /* Meeting.swift in Sources */,
+				39044E8F9EE032C6A480DB4B /* MeetingDetailView.swift in Sources */,
+				BB3C6A27604935EC3A13FE7A /* MeetingIntelligence.swift in Sources */,
+				E8DD7314933439CA703DAB32 /* MeetingListView.swift in Sources */,
+				99A4701BE061F81CC864CC3F /* MeetingRecorder.swift in Sources */,
+				55CEC330DC05834D72FE1795 /* MeetingStore.swift in Sources */,
+				E62505DEE8912C9E51DA6482 /* RecordingView.swift in Sources */,
+				8C3E5F3A003A597FF6A28DE1 /* RootView.swift in Sources */,
+				E0C8831A9CE08EACDFEA6B2D /* SampleMeeting.swift in Sources */,
+				0CE594BB26320D48CA575A1D /* SettingsView.swift in Sources */,
+				98D869CFD1080CC9BA868E64 /* SpeechSupport.swift in Sources */,
+				3DF87F29B2B8836B831AE997 /* Theme.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		EE12CA8525B1215DA208E9D8 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = DC5EDC7A9F11E64E2FE45468 /* Meetily */;
+			targetProxy = C69403AF5014285C63CC78A1 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		0EA1AC8A571FC22DCFF7E6CC /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = ai.meetily.ios.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Meetily.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Meetily";
+			};
+			name = Debug;
+		};
+		94608DAFA204A43095D138A9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = ai.meetily.ios.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Meetily.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Meetily";
+			};
+			name = Release;
+		};
+		B9FDE1439CC699867866076C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Meetily/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = ai.meetily.ios;
+				PRODUCT_NAME = Meetily;
+				SDKROOT = iphoneos;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		C36A72D415DDB7DF0E89A04B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		D3D9D548F1924DF1204528F7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Meetily/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = ai.meetily.ios;
+				PRODUCT_NAME = Meetily;
+				SDKROOT = iphoneos;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		F708F6334E798A2261DECDB4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		38F20467FB360118ADCCA245 /* Build configuration list for PBXNativeTarget "MeetilyTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0EA1AC8A571FC22DCFF7E6CC /* Debug */,
+				94608DAFA204A43095D138A9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		69C109AAFA849D80AE166348 /* Build configuration list for PBXNativeTarget "Meetily" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D3D9D548F1924DF1204528F7 /* Debug */,
+				B9FDE1439CC699867866076C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		EB408AC5A427B06F63FF4B04 /* Build configuration list for PBXProject "Meetily" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C36A72D415DDB7DF0E89A04B /* Debug */,
+				F708F6334E798A2261DECDB4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = C3398E927B77D57AFA3C8333 /* Project object */;
+}

@@ -77,3 +77,9 @@ experiments/
 target/
 
 frontend/src-tauri/binaries/
+
+# iOS
+ios/**/xcuserdata/
+ios/**/DerivedData/
+ios/**/*.xcuserstate
+ios/.build/
