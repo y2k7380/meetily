@@ -7,6 +7,7 @@ enum ExtractiveSummary {
         let keyPoints = Array(sentences.prefix(4))
         let decisions = sentences.filter { containsDecision($0) }
         let actions = sentences.filter { containsAction($0) }
+        let questions = sentences.filter { $0.contains("?") || $0.contains("까요") || $0.contains("나요") }
         let topics = keywords(in: transcript)
 
         let overview: String
@@ -22,6 +23,7 @@ enum ExtractiveSummary {
             keyPoints: keyPoints.isEmpty ? ["받아쓴 문장이 부족합니다."] : keyPoints,
             decisions: decisions,
             actionItems: actions,
+            openQuestions: questions,
             topics: topics,
             source: .extractiveFallback,
             generatedAt: Date()

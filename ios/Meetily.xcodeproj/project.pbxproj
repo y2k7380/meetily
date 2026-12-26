@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0099CA0A84D463F960CDB395 /* FollowUpDraft.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39D0B731B6347E920FD59A72 /* FollowUpDraft.swift */; };
 		0CE594BB26320D48CA575A1D /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D06BE20E1A8730BA7A4C3C3 /* SettingsView.swift */; };
 		1CE6020E08AEBC596946C9B8 /* ExtractiveSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 744FAEEB2A9AE45A05C54EC8 /* ExtractiveSummary.swift */; };
 		223CFD7D55FEE734E35DFB5C /* MeetilyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E04C68C6C97D1E0D9FFB68AE /* MeetilyApp.swift */; };
@@ -46,6 +47,7 @@
 		247D5EC653BA7436C13AF31C /* MeetilyIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetilyIntents.swift; sourceTree = "<group>"; };
 		2552C6588A01E8D3637E5FB2 /* AudioBufferCopy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioBufferCopy.swift; sourceTree = "<group>"; };
 		323AF870093DC890D940D645 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		39D0B731B6347E920FD59A72 /* FollowUpDraft.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FollowUpDraft.swift; sourceTree = "<group>"; };
 		3D06BE20E1A8730BA7A4C3C3 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		514BBEF7BCBA90DAD3C96262 /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
 		6E32D94010F903AE33D59A52 /* RecordingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingView.swift; sourceTree = "<group>"; };
@@ -104,6 +106,7 @@
 				2552C6588A01E8D3637E5FB2 /* AudioBufferCopy.swift */,
 				744FAEEB2A9AE45A05C54EC8 /* ExtractiveSummary.swift */,
 				F44ABA8E27B58DCC0BE7DA10 /* FileTranscriber.swift */,
+				39D0B731B6347E920FD59A72 /* FollowUpDraft.swift */,
 				F0AAA94866A401D3A1D05024 /* MeetingIntelligence.swift */,
 				C06FD356CAA5FB9A9BA39FA1 /* MeetingRecorder.swift */,
 				7E0800E03DD31B3DB7B686F0 /* MeetingStore.swift */,
@@ -263,6 +266,7 @@
 				FEAFE2B1282309663B2215BD /* AudioBufferCopy.swift in Sources */,
 				1CE6020E08AEBC596946C9B8 /* ExtractiveSummary.swift in Sources */,
 				4C35F56B1C9A6A3DDFD72453 /* FileTranscriber.swift in Sources */,
+				0099CA0A84D463F960CDB395 /* FollowUpDraft.swift in Sources */,
 				223CFD7D55FEE734E35DFB5C /* MeetilyApp.swift in Sources */,
 				CDB50469DAC9E2C9D1202589 /* MeetilyIntents.swift in Sources */,
 				C6AB6C149445A467717B060C /* Meeting.swift in Sources */,

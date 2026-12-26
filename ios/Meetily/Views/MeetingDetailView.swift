@@ -6,7 +6,10 @@ struct MeetingDetailView: View {
     @EnvironmentObject private var model: AppModel
     let meetingID: UUID
 
-    @State private var tab: DetailTab = .transcript
+    @State private var tab: DetailTab = .minutes
+    @State private var isDrafting = false
+    @State private var speakerDrafts: [UUID: String] = [:]
+    @State private var segmentDrafts: [UUID: String] = [:]
     @State private var question = ""
     @State private var answer = ""
     @State private var isAnswering = false
@@ -33,6 +36,8 @@ struct MeetingDetailView: View {
                     .padding()
 
                     switch tab {
+                    case .minutes:
+                        minutesTab(meeting)
                     case .transcript:
                         transcriptTab(meeting)
                     case .summary:
@@ -70,6 +75,27 @@ struct MeetingDetailView: View {
         }
         .onDisappear {
             player.stop()
+            if let meeting {
+                for segment in meeting.segments {
+                    saveSegmentEdits(meetingID: meeting.id, segment: segment)
+                }
+            }
+        }
+    }
+
+    private func displayedSegment(_ segment: TranscriptSegment) -> TranscriptSegment {
+        var shown = segment
+        shown.text = segmentDrafts[segment.id] ?? segment.text
+        shown.speaker = speakerDrafts[segment.id] ?? segment.speaker
+        return shown
+    }
+
+    private func saveSegmentEdits(meetingID: UUID, segment: TranscriptSegment) {
+        if let text = segmentDrafts[segment.id] {
+            model.updateSegmentText(meetingID: meetingID, segmentID: segment.id, text: text)
+        }
+        if let speaker = speakerDrafts[segment.id] {
+            model.renameSpeaker(meetingID: meetingID, segmentID: segment.id, speaker: speaker)
         }
     }
 
@@ -111,14 +137,104 @@ struct MeetingDetailView: View {
                             .foregroundStyle(Theme.secondaryText)
                     }
                     ForEach(meeting.segments) { segment in
-                        TranscriptLine(
-                            segment: segment,
-                            highlighted: player.currentTime >= segment.start && player.currentTime < max(segment.end, segment.start + 0.4)
-                        )
+                        VStack(alignment: .leading, spacing: 6) {
+                            TranscriptLine(
+                                segment: displayedSegment(segment),
+                                highlighted: player.currentTime >= segment.start && player.currentTime < max(segment.end, segment.start + 0.4)
+                            )
+                            TextField("받아쓰기 고치기", text: Binding(
+                                get: { segmentDrafts[segment.id] ?? segment.text },
+                                set: { segmentDrafts[segment.id] = $0 }
+                            ), axis: .vertical)
+                            .textFieldStyle(.roundedBorder)
+                            .onSubmit {
+                                saveSegmentEdits(meetingID: meeting.id, segment: segment)
+                            }
+                            TextField("화자 이름", text: Binding(
+                                get: { speakerDrafts[segment.id] ?? segment.speaker },
+                                set: { speakerDrafts[segment.id] = $0 }
+                            ))
+                            .textFieldStyle(.roundedBorder)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                            .onSubmit {
+                                saveSegmentEdits(meetingID: meeting.id, segment: segment)
+                            }
+                        }
                     }
                 }
                 .padding()
             }
+        }
+    }
+
+    private func minutesTab(_ meeting: Meeting) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                if let summary = meeting.summary {
+                    Text(summary.overview)
+                    summarySection("결정", summary.decisions)
+                    summarySection("남은 질문", summary.openQuestions)
+                } else if meeting.transcriptText.isEmpty {
+                    Text("받아쓰기가 없습니다. 메모에 회의 내용을 적으면 그 내용으로 회의록을 만들 수 있습니다.")
+                        .foregroundStyle(Theme.secondaryText)
+                    Button("메모로 회의록 만들기") {
+                        Task {
+                            isSummarizing = true
+                            await model.summarize(meeting)
+                            isSummarizing = false
+                        }
+                    }
+                    .buttonStyle(SecondaryButtonStyle())
+                    .disabled(isSummarizing || meeting.minutesSourceText.isEmpty)
+                } else {
+                    Text("요약을 만들면 결정과 할 일이 회의록으로 정리됩니다.")
+                        .foregroundStyle(Theme.secondaryText)
+                }
+
+                Text("할 일")
+                    .font(.headline)
+                if meeting.followUps.isEmpty {
+                    Text("아직 할 일이 없습니다.")
+                        .foregroundStyle(Theme.secondaryText)
+                } else {
+                    ForEach(meeting.followUps) { item in
+                        Button {
+                            model.toggleFollowUp(meetingID: meeting.id, followUpID: item.id)
+                        } label: {
+                            HStack {
+                                Image(systemName: item.isDone ? "checkmark.circle.fill" : "circle")
+                                Text(item.text)
+                                    .strikethrough(item.isDone)
+                                Spacer()
+                            }
+                            .foregroundStyle(item.isDone ? Theme.secondaryText : Color.white)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+
+                Button {
+                    Task {
+                        isDrafting = true
+                        await model.makeFollowUpDraft(for: meeting)
+                        isDrafting = false
+                    }
+                } label: {
+                    Label(isDrafting ? "작성 중" : "후속 메시지 만들기", systemImage: "envelope")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(PrimaryButtonStyle())
+                .disabled(isDrafting)
+
+                if let draft = model.store.meeting(id: meeting.id)?.followUpDraft, !draft.isEmpty {
+                    Text(draft)
+                    ShareLink(item: draft) {
+                        Label("후속 메시지 공유", systemImage: "square.and.arrow.up")
+                    }
+                }
+            }
+            .padding()
         }
     }
 
@@ -136,7 +252,7 @@ struct MeetingDetailView: View {
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(PrimaryButtonStyle())
-                .disabled(isSummarizing || meeting.transcriptText.isEmpty)
+                .disabled(isSummarizing || meeting.minutesSourceText.isEmpty)
 
                 if let summary = meeting.summary {
                     Text(sourceLabel(summary.source))
@@ -147,6 +263,7 @@ struct MeetingDetailView: View {
                     summarySection("핵심", summary.keyPoints)
                     summarySection("결정", summary.decisions)
                     summarySection("할 일", summary.actionItems)
+                    summarySection("남은 질문", summary.openQuestions)
                     summarySection("주제", summary.topics)
                 } else {
                     Text("아직 요약이 없습니다. 온디바이스 모델이 없으면 문장 추출로 정리합니다.")
@@ -236,10 +353,11 @@ struct MeetingDetailView: View {
 }
 
 private enum DetailTab: String, CaseIterable, Identifiable {
-    case transcript, summary, ask, notes
+    case minutes, transcript, summary, ask, notes
     var id: String { rawValue }
     var title: String {
         switch self {
+        case .minutes: return "회의록"
         case .transcript: return "받아쓰기"
         case .summary: return "요약"
         case .ask: return "질문"

@@ -1,8 +1,11 @@
 import SwiftUI
+import Translation
 
 struct RecordingView: View {
     @EnvironmentObject private var model: AppModel
     @State private var didStart = false
+    @State private var liveTranslation = ""
+    @State private var translationConfig: TranslationSession.Configuration?
 
     var body: some View {
         ZStack {
@@ -17,6 +20,9 @@ struct RecordingView: View {
                     Text(TranscriptFormatting.duration(model.recorder.elapsed))
                         .font(.title3.monospacedDigit().weight(.semibold))
                 }
+
+                TextField("회의 제목", text: $model.recordingTitle)
+                    .textFieldStyle(.roundedBorder)
 
                 Text(model.recorder.speechDetected ? "말하는 중 · \(model.recorder.statusText)" : model.recorder.statusText)
                     .font(.subheadline)
@@ -36,6 +42,12 @@ struct RecordingView: View {
                                 TranscriptLine(segment: segment, highlighted: false)
                                     .id(segment.id)
                             }
+                            if !liveTranslation.isEmpty {
+                                Text(liveTranslation)
+                                    .font(.subheadline)
+                                    .foregroundStyle(Theme.accent)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                            }
                         }
                         .padding(.bottom, 12)
                     }
@@ -53,16 +65,40 @@ struct RecordingView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
 
-                Button {
-                    Task { await model.finishRecording() }
-                } label: {
-                    Label(model.recorder.phase == .finishing ? "저장 중" : "녹음 종료", systemImage: "stop.fill")
-                        .frame(maxWidth: .infinity)
+                HStack(spacing: 12) {
+                    Button(model.recorder.phase == .paused ? "계속" : "일시정지") {
+                        model.recorder.togglePause()
+                    }
+                    .buttonStyle(SecondaryButtonStyle())
+                    .disabled(model.recorder.phase != .recording && model.recorder.phase != .paused)
+
+                    Button {
+                        Task { await model.finishRecording() }
+                    } label: {
+                        Label(model.recorder.phase == .finishing ? "저장 중" : "녹음 종료", systemImage: "stop.fill")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(PrimaryButtonStyle())
+                    .disabled(model.recorder.phase != .recording && model.recorder.phase != .paused)
                 }
-                .buttonStyle(PrimaryButtonStyle())
-                .disabled(model.recorder.phase != .recording)
             }
             .padding(20)
+        }
+        .onChange(of: model.recorder.segments.last?.id) { _, _ in
+            guard let last = model.recorder.segments.last, last.isFinal else { return }
+            translationConfig = TranslationSession.Configuration(
+                source: Locale.Language(identifier: model.settings.transcriptionLocaleIdentifier.hasPrefix("ko") ? "ko" : "en"),
+                target: Locale.Language(identifier: model.settings.transcriptionLocaleIdentifier.hasPrefix("ko") ? "en" : "ko")
+            )
+        }
+        .translationTask(translationConfig) { session in
+            guard let last = model.recorder.segments.last, last.isFinal else { return }
+            do {
+                let response = try await session.translate(last.text)
+                liveTranslation = response.targetText
+            } catch {
+                liveTranslation = ""
+            }
         }
         .task {
             guard !didStart else { return }
@@ -77,7 +113,7 @@ struct RecordingView: View {
     }
 
     private func cancelIfNeeded() async {
-        if model.recorder.phase == .recording || model.recorder.phase == .preparing {
+        if model.recorder.phase == .recording || model.recorder.phase == .paused || model.recorder.phase == .preparing {
             _ = await model.recorder.stop()
         }
         model.isRecordingPresented = false
@@ -111,10 +147,17 @@ struct TranscriptLine: View {
                 .font(.caption.monospacedDigit())
                 .foregroundStyle(highlighted ? Theme.accent : Theme.secondaryText)
                 .frame(width: 44, alignment: .leading)
-            Text(segment.text)
-                .font(.body)
-                .foregroundStyle(segment.isFinal ? Color.white : Theme.secondaryText)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            VStack(alignment: .leading, spacing: 4) {
+                if !segment.speaker.isEmpty {
+                    Text(segment.speaker)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Theme.accent)
+                }
+                Text(segment.text)
+                    .font(.body)
+                    .foregroundStyle(segment.isFinal ? Color.white : Theme.secondaryText)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(12)
         .background(

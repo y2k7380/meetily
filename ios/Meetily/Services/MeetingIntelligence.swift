@@ -18,6 +18,9 @@ struct GeneratedMeetingSummary {
     @Guide(description: "담당자가 있으면 이름과 함께 적은 할 일. 없으면 빈 배열")
     var actionItems: [String]
 
+    @Guide(description: "회의에서 답이 나오지 않은 질문. 없으면 빈 배열")
+    var openQuestions: [String]
+
     @Guide(description: "주요 주제. 최대 5개")
     var topics: [String]
 }
@@ -69,7 +72,7 @@ final class MeetingIntelligence: ObservableObject {
 
     func summarize(meeting: Meeting, allowPrivateCloudCompute: Bool) async -> MeetingSummary {
         refreshAvailability()
-        let transcript = meeting.transcriptText
+        let transcript = meeting.minutesSourceText
         guard !transcript.isEmpty else {
             return ExtractiveSummary.make(title: meeting.title, transcript: "")
         }
@@ -93,9 +96,9 @@ final class MeetingIntelligence: ObservableObject {
 
     func answer(question: String, meeting: Meeting, allowPrivateCloudCompute: Bool) async -> String {
         refreshAvailability()
-        let transcript = clipped(meeting.transcriptText, limit: 6000)
+        let transcript = clipped(meeting.minutesSourceText, limit: 6000)
         guard !transcript.isEmpty else {
-            return "이 회의에는 아직 받아쓴 내용이 없습니다."
+            return "이 회의에는 아직 받아쓰기나 메모가 없습니다."
         }
 
         let prompt = """
@@ -133,11 +136,53 @@ final class MeetingIntelligence: ObservableObject {
                 let response = try await session.respond(to: prompt)
                 return response.content
             } catch {
-                return ExtractiveSummary.answer(question: question, transcript: meeting.transcriptText)
+                return ExtractiveSummary.answer(question: question, transcript: meeting.minutesSourceText)
             }
         }
 
-        return ExtractiveSummary.answer(question: question, transcript: meeting.transcriptText)
+        return ExtractiveSummary.answer(question: question, transcript: meeting.minutesSourceText)
+    }
+
+    func answerAcross(question: String, meetings: [Meeting], allowPrivateCloudCompute: Bool) async -> String {
+        let corpus = meetings.prefix(8).map { meeting in
+            "회의: \(meeting.title)\n\(clipped(meeting.minutesSourceText, limit: 900))"
+        }
+        .joined(separator: "\n\n")
+        guard !corpus.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            return "질문할 회의 기록이 없습니다."
+        }
+        if allowPrivateCloudCompute || availability == .onDevice {
+            let combined = Meeting(
+                title: "여러 회의",
+                segments: [TranscriptSegment(start: 0, end: 0, text: corpus)]
+            )
+            return await answer(
+                question: question,
+                meeting: combined,
+                allowPrivateCloudCompute: allowPrivateCloudCompute
+            )
+        }
+        return ExtractiveSummary.answer(question: question, transcript: corpus)
+    }
+
+    func followUpDraft(for meeting: Meeting, allowPrivateCloudCompute: Bool) async -> String {
+        let fallback = FollowUpDraft.make(meeting)
+        refreshAvailability()
+        guard case .onDevice = availability else { return fallback }
+        let prompt = """
+        아래 회의록을 바탕으로 참석자에게 보낼 짧은 후속 메시지를 한국어로 작성하세요.
+        결정과 할 일만 넣고, 기록에 없는 약속은 만들지 마세요.
+
+        \(MeetingMarkdown.export(meeting))
+        """
+        do {
+            let session = LanguageModelSession(model: systemModel, instructions: "회의 후속 메시지를 짧고 분명하게 씁니다.")
+            let response = try await session.respond(to: prompt)
+            let text = response.content.trimmingCharacters(in: .whitespacesAndNewlines)
+            return text.isEmpty ? fallback : text
+        } catch {
+            return fallback
+        }
     }
 
     private func summarizeOnDevice(meeting: Meeting, transcript: String) async throws -> MeetingSummary {
@@ -207,7 +252,7 @@ final class MeetingIntelligence: ObservableObject {
         """
         회의 받아쓰기를 읽고 한국어로 정리하세요.
         받아쓰기에 없는 결정, 이름, 날짜를 만들지 마세요.
-        핵심, 결정, 할 일, 주제를 구분하세요.
+        핵심, 결정, 할 일, 남은 질문, 주제를 구분하세요.
         """
     }
 
@@ -218,6 +263,7 @@ final class MeetingIntelligence: ObservableObject {
             keyPoints: generated.keyPoints,
             decisions: generated.decisions,
             actionItems: generated.actionItems,
+            openQuestions: generated.openQuestions,
             topics: generated.topics,
             source: source,
             generatedAt: Date()

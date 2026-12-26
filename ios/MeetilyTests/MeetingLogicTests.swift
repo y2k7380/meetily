@@ -27,6 +27,37 @@ final class MeetingLogicTests: XCTestCase {
         XCTAssertTrue(markdown.contains("## 받아쓰기"))
     }
 
+    func testSearchFindsDecisionAndFollowUp() {
+        var meeting = SampleMeeting.make()
+        meeting.syncFollowUps()
+        XCTAssertTrue(meeting.matches("Private Cloud Compute"))
+        XCTAssertTrue(meeting.matches("권한 문구"))
+        XCTAssertTrue(meeting.matches("민수"))
+        XCTAssertTrue(meeting.matches("최종 확인"))
+        XCTAssertFalse(meeting.matches("존재하지 않는 검색어"))
+    }
+
+    func testMinutesSourceFallsBackToNotes() {
+        let meeting = Meeting(
+            title: "녹음만",
+            notes: "금요일까지 권한 문구를 다듬기로 결정했습니다."
+        )
+        XCTAssertTrue(meeting.transcriptText.isEmpty)
+        XCTAssertTrue(meeting.minutesSourceText.contains("결정"))
+        let summary = ExtractiveSummary.make(title: meeting.title, transcript: meeting.minutesSourceText)
+        XCTAssertTrue(summary.decisions.contains { $0.contains("결정") })
+    }
+
+    func testFollowUpDraftUsesDecisionsAndOpenActions() {
+        var meeting = SampleMeeting.make()
+        meeting.syncFollowUps()
+        meeting.followUps[0].isDone = true
+        let draft = FollowUpDraft.make(meeting)
+        XCTAssertTrue(draft.contains("결정"))
+        XCTAssertTrue(draft.contains("받아쓰기 모델"))
+        XCTAssertFalse(draft.contains("마이크 권한 문구 다듬기"))
+    }
+
     func testQuestionFallbackUsesTranscriptSentences() {
         let answer = ExtractiveSummary.answer(
             question: "무엇을 결정했나요?",

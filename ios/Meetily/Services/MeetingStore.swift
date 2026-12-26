@@ -76,12 +76,16 @@ final class MeetingStore: ObservableObject {
     private func refreshSampleIfNeeded() {
         guard let index = meetings.firstIndex(where: \.isSample) else { return }
         let overview = meetings[index].summary?.overview ?? ""
-        guard overview.contains("ModelManagerError") || overview.contains("요약에 실패") else { return }
+        let missingFollowUps = meetings[index].followUps.isEmpty
+        let missingSpeakers = meetings[index].segments.allSatisfy { $0.speaker.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        let missingOpenQuestions = meetings[index].summary?.openQuestions.isEmpty ?? true
+        guard overview.contains("ModelManagerError") || overview.contains("요약에 실패") || missingFollowUps || missingSpeakers || missingOpenQuestions else { return }
         var sample = meetings[index]
         let fresh = SampleMeeting.make()
         sample.summary = fresh.summary
         sample.segments = fresh.segments
         sample.notes = fresh.notes
+        sample.followUps = fresh.followUps
         meetings[index] = sample
         save(sample)
     }

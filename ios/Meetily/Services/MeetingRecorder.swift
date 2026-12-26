@@ -8,6 +8,7 @@ final class MeetingRecorder: ObservableObject {
         case idle
         case preparing
         case recording
+        case paused
         case finishing
     }
 
@@ -30,9 +31,10 @@ final class MeetingRecorder: ObservableObject {
     private var localeIdentifier = "ko-KR"
     private var converter: AnalyzerInputConverter?
     private var detectorTask: Task<Void, Never>?
+    private var transcriptionAvailable = false
     @Published private(set) var speechDetected = false
 
-    var isRecording: Bool { phase == .recording }
+    var isRecording: Bool { phase == .recording || phase == .paused }
 
     func start(localeIdentifier: String, audioURL: URL) async {
         guard phase == .idle else { return }
@@ -41,6 +43,7 @@ final class MeetingRecorder: ObservableObject {
         segments = []
         elapsed = 0
         level = 0
+        transcriptionAvailable = false
         statusText = "권한과 받아쓰기 모델을 확인하는 중"
         self.localeIdentifier = localeIdentifier
         self.audioURL = audioURL
@@ -177,8 +180,9 @@ final class MeetingRecorder: ObservableObject {
             engine.prepare()
             try engine.start()
             startedAt = Date()
+            transcriptionAvailable = transcriber != nil
             phase = .recording
-            statusText = transcriber == nil ? "녹음 중 · 받아쓰기 없이 저장" : "녹음 중 · 기기 안에서 받아쓰는 중"
+            statusText = recordingStatus
             startTimer()
         } catch {
             await cleanupEngine()
@@ -186,10 +190,34 @@ final class MeetingRecorder: ObservableObject {
         }
     }
 
+    func togglePause() {
+        guard phase == .recording || phase == .paused else { return }
+        if phase == .recording {
+            engine?.pause()
+            if let startedAt {
+                elapsed = Date().timeIntervalSince(startedAt)
+            }
+            phase = .paused
+            statusText = "일시정지"
+            level = 0
+        } else {
+            do {
+                try engine?.start()
+                startedAt = Date().addingTimeInterval(-elapsed)
+                phase = .recording
+                statusText = recordingStatus
+                startTimer()
+            } catch {
+                errorMessage = error.localizedDescription
+            }
+        }
+    }
+
     func stop() async -> (segments: [TranscriptSegment], duration: TimeInterval, audioURL: URL?, locale: String) {
-        guard phase == .recording || phase == .preparing else {
+        guard phase == .recording || phase == .paused || phase == .preparing else {
             return (segments.filter(\.isFinal), elapsed, audioURL, localeIdentifier)
         }
+        let wasPaused = phase == .paused
         phase = .finishing
         statusText = "받아쓰기를 마무리하는 중"
         timerTask?.cancel()
@@ -218,13 +246,14 @@ final class MeetingRecorder: ObservableObject {
         await resultsTask?.value
         analysisTask?.cancel()
 
-        let duration = startedAt.map { Date().timeIntervalSince($0) } ?? elapsed
+        let duration = wasPaused ? elapsed : (startedAt.map { Date().timeIntervalSince($0) } ?? elapsed)
         let finalSegments = segments.filter(\.isFinal)
         let url = audioURL
         let locale = localeIdentifier
         await cleanupEngine()
         phase = .idle
         statusText = "녹음 대기"
+        transcriptionAvailable = false
         elapsed = duration
         return (finalSegments, duration, url, locale)
     }
@@ -245,15 +274,21 @@ final class MeetingRecorder: ObservableObject {
             while !Task.isCancelled {
                 try? await Task.sleep(nanoseconds: 250_000_000)
                 guard let self, let startedAt = self.startedAt else { return }
+                if self.phase == .paused { return }
                 self.elapsed = Date().timeIntervalSince(startedAt)
             }
         }
+    }
+
+    private var recordingStatus: String {
+        transcriptionAvailable ? "녹음 중 · 기기 안에서 받아쓰는 중" : "녹음 중 · 받아쓰기 없이 저장"
     }
 
     private func fail(_ message: String) {
         errorMessage = message
         phase = .idle
         statusText = "녹음 대기"
+        transcriptionAvailable = false
     }
 
     private func cleanupEngine() async {
