@@ -49,20 +49,19 @@ final class MeetingRecorder: ObservableObject {
         }
 
         let speechAllowed = await SpeechSupport.requestSpeechPermission()
-        let locale = speechAllowed ? await SpeechSupport.resolvedLocale(preferred: localeIdentifier) : nil
-        let canTranscribe = speechAllowed && SpeechTranscriber.isAvailable && locale != nil
-        if !canTranscribe {
-            errorMessage = "이 환경에서는 온디바이스 받아쓰기를 쓸 수 없어 녹음만 저장합니다."
+        if !speechAllowed {
+            errorMessage = "음성 인식 권한이 없어 녹음만 저장합니다."
         }
 
         do {
-            var transcriber: SpeechTranscriber?
-            if canTranscribe, let locale {
-                let prepared = SpeechSupport.makeTranscriber(locale: locale)
+            var transcriber: PreparedTranscriber?
+            if speechAllowed {
                 statusText = "받아쓰기 모델을 준비하는 중"
                 do {
-                    try await SpeechSupport.installAssets(for: [prepared])
-                    transcriber = prepared
+                    transcriber = try await SpeechSupport.prepareTranscriber(preferred: localeIdentifier)
+                    if transcriber == nil {
+                        errorMessage = "이 환경에서는 온디바이스 받아쓰기를 쓸 수 없어 녹음만 저장합니다."
+                    }
                 } catch {
                     errorMessage = "받아쓰기 모델을 준비하지 못해 녹음만 저장합니다."
                 }
@@ -87,9 +86,9 @@ final class MeetingRecorder: ObservableObject {
             var converter: AnalyzerInputConverter?
             var builder: AsyncStream<AnalyzerInput>.Continuation?
             if let transcriber {
-                let preparedConverter = try await AnalyzerInputConverter.converter(compatibleWith: [transcriber])
-                let analyzer = SpeechAnalyzer(modules: [transcriber])
-                let analyzerFormat = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [transcriber])
+                let preparedConverter = try await AnalyzerInputConverter.converter(compatibleWith: [transcriber.module])
+                let analyzer = SpeechAnalyzer(modules: [transcriber.module])
+                let analyzerFormat = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [transcriber.module])
                 try await analyzer.prepareToAnalyze(in: analyzerFormat)
                 let (sequence, inputContinuation) = AsyncStream<AnalyzerInput>.makeStream()
                 converter = preparedConverter
@@ -99,8 +98,8 @@ final class MeetingRecorder: ObservableObject {
 
                 resultsTask = Task { [weak self] in
                     do {
-                        for try await result in transcriber.results {
-                            self?.apply(result)
+                        for try await phrase in SpeechSupport.phrases(from: transcriber) {
+                            self?.apply(phrase)
                         }
                     } catch is CancellationError {
                         return
@@ -193,16 +192,13 @@ final class MeetingRecorder: ObservableObject {
         return (finalSegments, duration, url, locale)
     }
 
-    private func apply(_ result: SpeechTranscriber.Result) {
-        let text = String(result.text.characters).trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty else { return }
-        let start = result.range.start.seconds.isFinite ? result.range.start.seconds : elapsed
-        let end = result.range.end.seconds.isFinite ? result.range.end.seconds : start
+    private func apply(_ phrase: RecognizedPhrase) {
+        guard !phrase.text.isEmpty else { return }
         if segments.last?.isFinal == false {
             segments.removeLast()
         }
         segments.append(
-            TranscriptSegment(start: start, end: max(end, start), text: text, isFinal: result.isFinal)
+            TranscriptSegment(start: phrase.start, end: phrase.end, text: phrase.text, isFinal: phrase.isFinal)
         )
     }
 

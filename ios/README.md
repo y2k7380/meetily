@@ -26,7 +26,15 @@ xcodegen generate
 xcodebuild -scheme Meetily -destination 'platform=iOS Simulator,name=iPhone 27.2' -derivedDataPath DerivedData build
 ```
 
-시뮬레이터에서는 Apple Intelligence와 음성 모델이 기기와 다르게 동작할 수 있습니다. 이 작업 환경의 iOS 27.2 시뮬레이터는 `SystemLanguageModel`을 사용 가능하다고 보고했지만 요약 생성은 `ModelManagerError`로 실패했고, `SpeechTranscriber.isAvailable`도 꺼져 있었습니다. 호스트 오디오 입력이 BlackHole 가상 장치라 마이크 엔진을 열면 Core Audio가 시뮬레이터 앱을 중단했습니다. 실제 받아쓰기와 온디바이스 요약은 Apple Intelligence와 마이크를 쓸 수 있는 iPhone에서 확인하세요. 모델 실행이 실패하면 앱은 문장 추출 요약으로 이어지고, 받아쓰기를 쓸 수 없으면 녹음 파일만 저장합니다.
+시뮬레이터에서는 Apple Intelligence와 음성 모델이 기기와 다르게 동작할 수 있습니다. 이 작업 환경의 iOS 27.2 시뮬레이터를 다시 확인한 결과는 다음과 같습니다.
+
+- `SpeechTranscriber.isAvailable`는 false였고, 지원 locale 수는 0이었습니다.
+- `DictationTranscriber`는 locale을 54개 보고했지만 `availableCompatibleAudioFormats`가 비어 있었고, 로그는 `Failed to fetch the GeneralASR asset`였습니다.
+- `SFSpeechRecognizer`의 온디바이스 한국어 인식은 recognizer 초기화에 실패했고, 네트워크 인식도 `SiriSpeechErrorDomain` 501로 실패했습니다.
+- `SystemLanguageModel`은 available이라고 보고했지만 생성은 `ModelManagerError` 1019로 실패했습니다.
+- 녹음을 시작하면 마이크 엔진 초기화에서 Core Audio가 `Initialize: RPC timeout. Apparently deadlocked`로 앱을 중단했습니다. 호스트의 기본 입출력 장치는 BlackHole 2ch뿐이었습니다.
+
+`SpeechTranscriber`를 쓸 수 없을 때는 `DictationTranscriber`로 넘어가도록 해 두었습니다. 모델 실행이 실패하면 문장 추출 요약으로 이어집니다. 실제 받아쓰기와 온디바이스 요약은 음성 자산과 마이크를 쓸 수 있는 환경에서 확인해야 합니다.
 
 ## 테스트
 
