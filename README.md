@@ -103,6 +103,7 @@ Whether you're a defense consultant, enterprise executive, legal professional, o
 - **Multi-Platform:** Installers for Windows, macOS (Apple Silicon) and Linux, plus source builds.
 - **Open Source:** Meetily is open source and free to use.
 - **Flexible AI Provider Support:** Choose from Ollama (local), Claude, Groq, OpenRouter, or use your own OpenAI-compatible endpoint.
+- **iOS app:** A native iPhone and iPad app lives in [`ios/`](ios/README.md). It records meetings, transcribes with on-device SpeechAnalyzer, and summarizes with Apple Foundation Models.
 
 ## Installation
 
