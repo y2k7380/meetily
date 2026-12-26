@@ -28,6 +28,9 @@ final class MeetingRecorder: ObservableObject {
     private var audioURL: URL?
     private var startedAt: Date?
     private var localeIdentifier = "ko-KR"
+    private var converter: AnalyzerInputConverter?
+    private var detectorTask: Task<Void, Never>?
+    @Published private(set) var speechDetected = false
 
     var isRecording: Bool { phase == .recording }
 
@@ -83,18 +86,39 @@ final class MeetingRecorder: ObservableObject {
             audioFile = file
             self.engine = engine
 
-            var converter: AnalyzerInputConverter?
             var builder: AsyncStream<AnalyzerInput>.Continuation?
             if let transcriber {
-                let preparedConverter = try await AnalyzerInputConverter.converter(compatibleWith: [transcriber.module])
-                let analyzer = SpeechAnalyzer(modules: [transcriber.module])
-                let analyzerFormat = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [transcriber.module])
+                let detector = SpeechDetector(
+                    detectionOptions: .init(sensitivityLevel: .medium),
+                    reportResults: true
+                )
+                let modules: [any SpeechModule] = [transcriber.module, detector]
+                let preparedConverter = try await AnalyzerInputConverter.converter(compatibleWith: modules)
+                let options = SpeechAnalyzer.Options(priority: .userInitiated, modelRetention: .lingering)
+                let analyzer = SpeechAnalyzer(modules: modules, options: options)
+                let analyzerFormat = await SpeechAnalyzer.bestAvailableAudioFormat(
+                    compatibleWith: modules,
+                    considering: inputFormat
+                )
                 try await analyzer.prepareToAnalyze(in: analyzerFormat)
+                let context = AnalysisContext()
+                context.contextualStrings[.general] = ["Meetily", "회의록", "할 일", "결정"]
+                try await analyzer.setContext(context)
                 let (sequence, inputContinuation) = AsyncStream<AnalyzerInput>.makeStream()
-                converter = preparedConverter
+                self.converter = preparedConverter
                 builder = inputContinuation
                 self.analyzer = analyzer
                 self.inputBuilder = inputContinuation
+
+                detectorTask = Task { [weak self] in
+                    do {
+                        for try await result in detector.results {
+                            self?.speechDetected = result.speechDetected
+                        }
+                    } catch {
+                        return
+                    }
+                }
 
                 resultsTask = Task { [weak self] in
                     do {
@@ -123,16 +147,19 @@ final class MeetingRecorder: ObservableObject {
                 }
             }
 
+            let liveConverter = self.converter
+            let liveBuilder = builder
+            let levelGate = LevelPublishGate()
             try input.installAudioTap(onBus: 0, bufferSize: 8192, format: inputFormat) { [weak self] buffer, time in
                 guard let self else { return }
                 let copied = AVAudioPCMBuffer(copying: buffer)
                 let level = AudioBufferCopy.level(of: copied)
                 do {
                     try file.write(from: copied)
-                    if let converter, let builder {
-                        let inputs = try converter.convert(copied, at: time)
+                    if let liveConverter, let liveBuilder {
+                        let inputs = try liveConverter.convert(copied, at: time)
                         for item in inputs {
-                            builder.yield(item)
+                            liveBuilder.yield(item)
                         }
                     }
                 } catch {
@@ -140,8 +167,10 @@ final class MeetingRecorder: ObservableObject {
                         self.errorMessage = error.localizedDescription
                     }
                 }
-                Task { @MainActor in
-                    self.level = level
+                if levelGate.shouldPublish() {
+                    Task { @MainActor in
+                        self.level = level
+                    }
                 }
             }
 
@@ -167,8 +196,16 @@ final class MeetingRecorder: ObservableObject {
 
         engine?.inputNode.removeTap(onBus: 0)
         engine?.stop()
+        if let converter, let inputBuilder {
+            if let flushed = try? converter.flush() {
+                for item in flushed {
+                    inputBuilder.yield(item)
+                }
+            }
+        }
         inputBuilder?.finish()
         inputBuilder = nil
+        converter = nil
 
         if let analyzer {
             do {
@@ -231,6 +268,10 @@ final class MeetingRecorder: ObservableObject {
         level = 0
         resultsTask = nil
         analysisTask = nil
+        detectorTask?.cancel()
+        detectorTask = nil
+        converter = nil
+        speechDetected = false
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 }

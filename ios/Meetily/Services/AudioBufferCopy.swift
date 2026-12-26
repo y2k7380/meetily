@@ -43,3 +43,17 @@ enum AudioBufferCopy {
         return min(1, rms * 4)
     }
 }
+
+final class LevelPublishGate: @unchecked Sendable {
+    private let lock = NSLock()
+    private var lastPublish = Date.distantPast
+
+    func shouldPublish(interval: TimeInterval = 0.08) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        let now = Date()
+        guard now.timeIntervalSince(lastPublish) >= interval else { return false }
+        lastPublish = now
+        return true
+    }
+}

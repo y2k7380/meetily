@@ -39,12 +39,16 @@ enum IntelligenceAvailability: Equatable {
 @MainActor
 final class MeetingIntelligence: ObservableObject {
     @Published private(set) var availability: IntelligenceAvailability = .unavailable("모델 상태를 확인하는 중")
+    private let systemModel = SystemLanguageModel.default
+    private var cloudModel: PrivateCloudComputeLanguageModel?
+    private var warmedSession: LanguageModelSession?
 
     func refreshAvailability() {
-        let model = SystemLanguageModel.default
+        let model = systemModel
         switch model.availability {
         case .available:
             availability = .onDevice
+            warmUp()
         case .unavailable(.deviceNotEligible):
             availability = .unavailable("이 기기는 Apple Intelligence를 지원하지 않습니다. 요약은 기기 안 문장 추출로 만듭니다.")
         case .unavailable(.appleIntelligenceNotEnabled):
@@ -54,6 +58,13 @@ final class MeetingIntelligence: ObservableObject {
         @unknown default:
             availability = .unavailable("온디바이스 모델을 아직 사용할 수 없습니다.")
         }
+    }
+
+    private func warmUp() {
+        guard warmedSession == nil else { return }
+        let session = LanguageModelSession(model: systemModel, instructions: summaryInstructions)
+        session.prewarm()
+        warmedSession = session
     }
 
     func summarize(meeting: Meeting, allowPrivateCloudCompute: Bool) async -> MeetingSummary {
@@ -130,8 +141,8 @@ final class MeetingIntelligence: ObservableObject {
     }
 
     private func summarizeOnDevice(meeting: Meeting, transcript: String) async throws -> MeetingSummary {
-        let model = SystemLanguageModel.default
-        let chunks = chunk(transcript, limit: 2800)
+        let model = systemModel
+        let chunks = await tokenChunks(transcript)
         if chunks.count == 1 {
             return try await generateSummary(
                 model: model,
@@ -159,7 +170,8 @@ final class MeetingIntelligence: ObservableObject {
     }
 
     private func summarizeWithPrivateCloud(meeting: Meeting, transcript: String) async -> MeetingSummary? {
-        let model = PrivateCloudComputeLanguageModel()
+        let model = cloudModel ?? PrivateCloudComputeLanguageModel()
+        cloudModel = model
         guard model.isAvailable else { return nil }
         do {
             let session = LanguageModelSession(
@@ -210,6 +222,35 @@ final class MeetingIntelligence: ObservableObject {
             source: source,
             generatedAt: Date()
         )
+    }
+
+    private func tokenChunks(_ text: String) async -> [String] {
+        let budget = max(400, systemModel.contextSize - 900)
+        do {
+            let total = try await systemModel.tokenCount(for: text)
+            if total <= budget {
+                return [text]
+            }
+        } catch {
+            return chunk(text, limit: 2800)
+        }
+
+        var chunks: [String] = []
+        var current = ""
+        for sentence in ExtractiveSummary.splitSentences(text) {
+            let candidate = current.isEmpty ? sentence : current + " " + sentence
+            let tokens = (try? await systemModel.tokenCount(for: candidate)) ?? candidate.count
+            if tokens > budget, !current.isEmpty {
+                chunks.append(current)
+                current = sentence
+            } else {
+                current = candidate
+            }
+        }
+        if !current.isEmpty {
+            chunks.append(current)
+        }
+        return chunks.isEmpty ? chunk(text, limit: 2800) : chunks
     }
 
     private func chunk(_ text: String, limit: Int) -> [String] {

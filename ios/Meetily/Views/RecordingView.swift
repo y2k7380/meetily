@@ -18,7 +18,7 @@ struct RecordingView: View {
                         .font(.title3.monospacedDigit().weight(.semibold))
                 }
 
-                Text(model.recorder.statusText)
+                Text(model.recorder.speechDetected ? "말하는 중 · \(model.recorder.statusText)" : model.recorder.statusText)
                     .font(.subheadline)
                     .foregroundStyle(Theme.secondaryText)
                     .frame(maxWidth: .infinity, alignment: .leading)

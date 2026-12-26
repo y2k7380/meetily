@@ -11,7 +11,10 @@ enum FileTranscriber {
         let asset = AVURLAsset(url: url)
         let duration = try await asset.load(.duration).seconds
         let provider = try await AssetInputSequenceProvider.provider(from: asset, compatibleWith: [transcriber.module])
-        let analyzer = SpeechAnalyzer(modules: [transcriber.module])
+        let options = SpeechAnalyzer.Options(priority: .userInitiated, modelRetention: .lingering)
+        let analyzer = SpeechAnalyzer(modules: [transcriber.module], options: options)
+        let format = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [transcriber.module])
+        try await analyzer.prepareToAnalyze(in: format)
 
         let collector = SegmentCollector()
         let resultsTask = Task {

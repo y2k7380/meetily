@@ -58,14 +58,17 @@ enum SpeechSupport {
             speechLocale = await SpeechTranscriber.supportedLocale(equivalentTo: Locale.current)
         }
         if SpeechTranscriber.isAvailable, let locale = speechLocale {
+            _ = try? await AssetInventory.reserve(locale: locale)
             let transcriber = SpeechTranscriber(
                 locale: locale,
                 transcriptionOptions: [],
-                reportingOptions: [.volatileResults],
+                reportingOptions: [.volatileResults, .fastResults],
                 attributeOptions: [.audioTimeRange]
             )
             try await installAssets(for: [transcriber])
-            return .speech(transcriber)
+            if await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [transcriber]) != nil {
+                return .speech(transcriber)
+            }
         }
 
         var dictationLocale = await DictationTranscriber.supportedLocale(equivalentTo: preferred)
@@ -73,6 +76,7 @@ enum SpeechSupport {
             dictationLocale = await DictationTranscriber.supportedLocale(equivalentTo: Locale.current)
         }
         if let locale = dictationLocale {
+            _ = try? await AssetInventory.reserve(locale: locale)
             let transcriber = DictationTranscriber(
                 locale: locale,
                 contentHints: [.farField],
@@ -81,7 +85,9 @@ enum SpeechSupport {
                 attributeOptions: [.audioTimeRange]
             )
             try await installAssets(for: [transcriber])
-            return .dictation(transcriber)
+            if await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [transcriber]) != nil {
+                return .dictation(transcriber)
+            }
         }
 
         return nil

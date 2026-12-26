@@ -36,6 +36,15 @@ xcodebuild -scheme Meetily -destination 'platform=iOS Simulator,name=iPhone 27.2
 
 `SpeechTranscriber`를 쓸 수 없을 때는 `DictationTranscriber`로 넘어가도록 해 두었습니다. 모델 실행이 실패하면 문장 추출 요약으로 이어집니다. 실제 받아쓰기와 온디바이스 요약은 음성 자산과 마이크를 쓸 수 있는 환경에서 확인해야 합니다.
 
+## 성능과 최신 API
+
+- 받아쓰기 전에 locale을 예약하고, 실제로 쓸 수 있는 오디오 포맷이 있을 때만 해당 전사기를 선택합니다.
+- `SpeechAnalyzer`는 사용자 시작 우선순위와 모델 유지 옵션으로 만들고, 시작 전에 `prepareToAnalyze`로 예열합니다.
+- `SpeechDetector`로 말하는 구간을 표시하고, 회의 용어를 `AnalysisContext`에 넣습니다.
+- 오디오 탭에서는 레벨 표시를 약 12Hz로 제한해 화면 갱신을 줄입니다.
+- 요약은 `tokenCount`와 모델 `contextSize`에 맞춰 나눕니다. 문자 수 기준 분할은 토큰 계산이 실패할 때만 사용합니다.
+- 온디바이스 모델은 앱에서 한 번 만들고 `prewarm`으로 첫 요약 지연을 줄입니다. Private Cloud Compute 모델도 켠 경우에만 한 번 만들어 재사용합니다.
+
 ## 테스트
 
 ```sh
